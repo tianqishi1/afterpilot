@@ -13,6 +13,10 @@
 
 **亮点：27 项测试全绿 · chaos kill -9 不双退款 · judge κ>=0.7 校准 · shadow/canary/自动回滚 · 成本账本按有效解决核算**
 
+![AfterPilot 发布演练](assets/demo.gif)
+
+*发布演练真实输出：shadow 干跑（不真退款）→ 评测门禁 100% → canary → 转人工率护栏触发自动回滚。*
+
 ## 快速开始（本地，零外部依赖）
 ```powershell
 pip install -r requirements.txt

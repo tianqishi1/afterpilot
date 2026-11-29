@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Release-drill demo GIF (`assets/demo.gif`, real offline output: shadow -> canary -> guardrail auto-rollback) embedded in both READMEs.
+
 ## [0.1.0] - 2026-11-29
 
 First tagged release.
