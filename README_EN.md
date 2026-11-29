@@ -8,6 +8,10 @@
 
 **Highlights: 27 tests green · chaos kill -9 with no double refund · judge calibrated at Cohen's kappa >= 0.7 · shadow/canary/auto-rollback · cost ledger per effective resolution.**
 
+![AfterPilot release drill](assets/demo.gif)
+
+*Real release-drill output: shadow dry-run (no real refund) -> eval gate 100% -> canary -> escalation-rate guardrail triggers auto-rollback.*
+
 Production-grade after-sales ticket agent: a deterministic state machine as the skeleton, a single agent + MCP tools for decisions. Money actions go through "policy-engine hard rules + human approval + idempotent execution". Ships with a three-layer eval regression gate, full-chain trace, a cost ledger per effective resolution, a human-correction -> eval-case closed loop, YAML platformization, and shadow/canary/rollback releases.
 
 ## Quickstart (local, zero external dependencies)
