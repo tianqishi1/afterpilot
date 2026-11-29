@@ -25,6 +25,12 @@
 | L1 | loop/工具/状态机逻辑 | 全绿+chaos+归因 | 异步审证据 |
 | L2 | 策略引擎规则、审批门、幂等语义、**本文件** | — | 必须人审 |
 
+## 2.5 Ask-first（先问人，再动手）
+
+以下变更无论层级，必须先问人并获同意再动手：新增依赖（运行时/开发）；DB schema/迁移；
+CI/发布配置；评测基线/阈值/judge 校准种子；新增外部写操作；放宽硬约束或修改本文件。
+L2 变更还必须先填 `docs/specs/TEMPLATE.md`（一页纸规格，人写意图与验收，批准后才动代码）。
+
 ## 3. 变更流程（每次迭代必须走）
 
 1. 读本文件 → 被改模块边界。
@@ -40,6 +46,8 @@
 - `docs/runbook.md`、`docs/TASKS.md`：运维与任务板。
 - `packages/evals/datasets/` + `deploy/eval_baseline.json`：可执行边界与基线。
 - `docs/human_labels.yaml`：judge 校准的人工标注种子（AI 不得代填）。
+- `docs/specs/`：一页纸需求规格（L2 强制；人写意图+验收，agent 写实现+回归）。
+- `docs/badcases/`：人工纠正 → 候选评测用例回流（模板见 docs/badcases/TEMPLATE.md）。
 
 ## 5. 坑（已知误导点）
 
