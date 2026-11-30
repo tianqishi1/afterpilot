@@ -22,11 +22,14 @@ OPENAI_BASE_URL = env(
     "https://dashscope.aliyuncs.com/compatible-mode/v1" if _dash else "https://api.openai.com/v1",
 )
 OPENAI_API_KEY = env("DASHSCOPE_API_KEY") or env("OPENAI_API_KEY")
+# Optional separate judge endpoint for cross-family judging (ADR-009).
+JUDGE_BASE_URL = env("JUDGE_BASE_URL", "")
+JUDGE_API_KEY = env("JUDGE_API_KEY", "")
 MODELS = {
     "triage": env("MODEL_TRIAGE", "qwen-flash" if _dash else "gpt-4o-mini"),
     "main": env("MODEL_MAIN", "qwen-plus" if _dash else "gpt-4o"),
     "escalation": env("MODEL_ESC", "qwen-max" if _dash else "gpt-4o"),
-    "judge": env("MODEL_JUDGE", "qwen-plus" if _dash else "gpt-4o-mini"),
+    "judge": env("MODEL_JUDGE", "deepseek-v3" if _dash else "gpt-4o-mini"),
 }
 # CNY per 1k tokens (input, output). Configurable estimates, not billing truth.
 PRICES = {

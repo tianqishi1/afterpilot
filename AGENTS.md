@@ -36,6 +36,9 @@ L2 变更还必须先填 `docs/specs/TEMPLATE.md`（一页纸规格，人写意�
 1. 读本文件 → 被改模块边界。
 2. 检索 `docs/decisions/` 相关 ADR + `docs/human_labels.yaml` 与评测 badcase（按需）。
 3. 提案 = 代码 + 评测用例同一提交；人工纠正必须回流为候选用例。
+   交叉审核（ADR-009，防同源偏差）：G0/G1 方案阶段由 ≥2 个独立模型族 agent 只读方案+边界评审
+   （`evalpipe crossreview --mode spec`）；G3 合并前独立族 agent 做 diff-vs-方案评审（--mode diff）；
+   评审者不得接收作者推理；judge 默认跨族（deepseek-v3），同族 judge 需 κ≥0.7 校准证据。
 4. 跑门禁（§6）。
 5. 按 §2 路由。
 6. 回写：新决策→ADR；新坑→§5；失败→评测用例；事故→docs/postmortem-template.md。

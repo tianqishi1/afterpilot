@@ -46,8 +46,11 @@ def judge_scenario(case: dict, outcome: dict, provider=None) -> dict:
         except Exception as exc:  # noqa: BLE001 - judge outage must not silently pass
             verdict = "fail"
             reasons.append(f"judge_error:{exc}")
+    from packages.core import config as _cfg
     return {"score": round(score, 3), "verdict": verdict, "reason": ";".join(reasons) or "ok",
-            "judge": provider.name, "llm": llm}
+            "judge": provider.name, "judge_model": _cfg.MODELS.get("judge"),
+            "judge_same_family_as_main": _cfg.MODELS.get("judge", "").split("-")[0] == _cfg.MODELS.get("main", "").split("-")[0],
+            "llm": llm}
 
 
 def calibrate(labels: list[dict], provider_name: str | None = None) -> dict:
