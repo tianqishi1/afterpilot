@@ -131,7 +131,8 @@ def run_suite(suite: str, provider_name: str | None = None, prompt_version: str 
             details.append({"name": c["name"], "pass": not fails, "fails": fails})
             continue
         tid = create_ticket(c["input"].get("customer_id", "c1"), c["input"]["message"],
-                            spec=spec, release_mode="ga", prompt_version=prompt_version)
+                            spec=spec, release_mode="ga", prompt_version=prompt_version,
+                            enqueue_job=False)
         loop.run_ticket(tid)
         o = _outcome(tid)
         fails = _assert(c["expect"], o)
