@@ -202,11 +202,14 @@ class OpenAIProvider:
 
     def _chat(self, messages: list[dict], tier: str, json_mode: bool = False) -> tuple[str, Usage]:
         model = config.MODELS.get(tier, config.MODELS["main"])
+        base, key = config.OPENAI_BASE_URL, config.OPENAI_API_KEY
+        if tier == "judge" and config.JUDGE_BASE_URL:
+            base, key = config.JUDGE_BASE_URL, config.JUDGE_API_KEY or key
         body = {"model": model, "messages": messages, "temperature": 0}
         if json_mode:
             body["response_format"] = {"type": "json_object"}
-        r = httpx.post(config.OPENAI_BASE_URL.rstrip("/") + "/chat/completions",
-                       headers={"Authorization": f"Bearer {config.OPENAI_API_KEY}"},
+        r = httpx.post(base.rstrip("/") + "/chat/completions",
+                       headers={"Authorization": f"Bearer {key}"},
                        json=body, timeout=config.HTTP_TIMEOUT)
         r.raise_for_status()
         data = r.json()
