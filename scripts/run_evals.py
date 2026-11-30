@@ -6,6 +6,12 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
+# Isolated eval DB: a running dev worker must never lease the same tickets the
+# eval runner creates (race caused false ESCALATED failures, 2026-11-30).
+import os  # noqa: E402
+os.environ.setdefault("DATABASE_URL", "sqlite:///" + (
+    pathlib.Path(__file__).resolve().parents[1] / "var" / "eval.db").as_posix())
+
 from packages.core.db import init_db  # noqa: E402
 from packages.evals.runner import gate, run_suite  # noqa: E402
 

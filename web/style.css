@@ -39,3 +39,5 @@ pre { background:var(--panel); border:1px solid var(--line); border-radius:10px;
 .st.ESCALATED, .st.failed, .st.dead, .st.unknown { color:var(--bad); border-color:var(--bad); }
 .spanrow { display:flex; gap:10px; padding:3px 0; border-bottom:1px dashed var(--line); font-size:12px; }
 .spanrow .nm { min-width:220px; } .spanrow .kd { color:var(--acc); min-width:70px; }
+.sum{margin:6px 0;color:#dbe4ff}
+details summary{cursor:pointer;margin:4px 0}

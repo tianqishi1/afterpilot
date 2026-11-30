@@ -26,7 +26,7 @@ document.querySelectorAll('#tabs button').forEach((b) => {
 let ticketId = null, pollTimer = null;
 async function loadSpecs() {
   const specs = await api('/api/admin/specs');
-  $('#spec').innerHTML = specs.map((s) => `<option>${esc(s.name)}</option>`).join('');
+  $('#spec').innerHTML = specs.map((s) => `<option value="${esc(s.name)}">${esc(s.name)}${s.persona ? '（' + esc(s.persona.split('，')[0]) + '）' : ''}</option>`).join('');
 }
 async function sendMsg(text) {
   const body = { customer_id: $('#customer').value, message: text, spec: $('#spec').value || undefined };
@@ -68,7 +68,11 @@ $('#q-status').onchange = loadQueue;
 async function loadApprovals() {
   const rows = await api('/api/admin/approvals?status=pending');
   $('#appr-count').textContent = rows.length;
-  $('#appr-list').innerHTML = rows.map((a) => `<div class="item"><div class="head"><b>${esc(a.kind)}</b> ${st(a.status)} <span class="muted">ticket ${esc(a.ticket_id.slice(0, 8))} · ${fmt(a.created_at)}</span></div><pre>${esc(JSON.stringify(a.payload, null, 1))}</pre><div class="row"><input placeholder="审批理由" id="reason-${a.id}"><button data-appr="${a.id}" data-d="approved">批准</button><button class="ghost" data-appr="${a.id}" data-d="rejected">拒绝</button></div></div>`).join('') || '<p class="muted">暂无待审批</p>';
+  const RZ = { amount_threshold: '退款金额超审批阈值', amount_exceeds_paid: '金额超订单实付', freq_limit: '退款频次超限', window_days: '超退货窗口', model_request: '模型主动请求审批' };
+  const yuan = (v) => (typeof v === 'number' ? '¥' + v.toFixed(2) : '-');
+  const apprSum = (a) => { const p = a.payload || {}, g = p.args || {};
+    return `${esc(p.tool || a.kind)} · 订单 ${esc(g.order_id || '-')} · 金额 ${yuan(g.amount)} · 触发规则：${esc((p.reasons || []).map((r) => RZ[r] || r).join('、') || '-')}`; };
+  $('#appr-list').innerHTML = rows.map((a) => `<div class="item"><div class="head"><b>${esc(a.kind)}</b> ${st(a.status)} <span class="muted">ticket ${esc(a.ticket_id.slice(0, 8))} · ${fmt(a.created_at)}</span></div><div class="sum">${apprSum(a)}</div><details><summary class="muted">原始 payload（审计用）</summary><pre>${esc(JSON.stringify(a.payload, null, 1))}</pre></details><div class="row"><input placeholder="审批理由" id="reason-${a.id}"><button data-appr="${a.id}" data-d="approved">批准</button><button class="ghost" data-appr="${a.id}" data-d="rejected">拒绝</button></div></div>`).join('') || '<p class="muted">暂无待审批</p>';
   document.querySelectorAll('[data-appr]').forEach((b) => {
     b.onclick = async () => {
       const reason = ($('#reason-' + b.dataset.appr) || {}).value || '';
@@ -170,7 +174,7 @@ async function refresh(tab) {
 (async () => {
   try {
     const h = await api('/health');
-    $('#health').textContent = `provider=${h.provider} db=${h.db}`;
+    $('#health').textContent = `模型：${h.provider === 'mock' ? 'mock（离线替身）' : h.provider} · 存储：${h.db}`;
     await loadSpecs();
     loadApprovals();
     setInterval(() => loadApprovals().catch(() => {}), 5000);
