@@ -124,7 +124,7 @@ def test_release_eval_gate_canary_and_guardrail_rollback():
     assert rel.current("after_sales")["version"] == "v2"
 
 
-def test_negative_feedback_reopens():
+def test_negative_feedback_reopens_then_escalates():
     tid = create_ticket("c1", "我的订单 o1001 到哪了")
     drain()
     from packages.core.tickets import append_user_message
@@ -132,7 +132,12 @@ def test_negative_feedback_reopens():
     with session_scope() as s:
         assert s.get(Ticket, tid).status == "NEW"
     drain()
-    assert get_ticket_view(tid)["ticket"]["status"] == "RESOLVED"
+    # production contract: repeated dissatisfaction reaches a human (closed loop),
+    # the offline double must not replay a canned resolve (ADR-008).
+    assert get_ticket_view(tid)["ticket"]["status"] == "ESCALATED"
+    from packages.core.models import Handoff
+    with session_scope() as s:
+        assert s.query(Handoff).filter(Handoff.ticket_id == tid).count() >= 1
 
 
 def test_metrics_exposition():

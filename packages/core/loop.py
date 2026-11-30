@@ -205,7 +205,21 @@ class AgentLoop:
                 "allowed_tools": spec.tools}
 
     def _wait_approval(self, ticket_id, run_id, payload):
+        import hashlib
+        ph = payload.get("payload_hash")
+        if not ph:
+            ph = hashlib.sha256(json.dumps(
+                {"tool": payload.get("tool"), "args": payload.get("args")},
+                sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+            payload = {**payload, "payload_hash": ph}
         with session_scope() as s:
+            # One live approval per (ticket, payload): re-deciding the same action
+            # supersedes the stale pending card instead of spamming the inbox.
+            stale = s.execute(select(Approval).where(
+                Approval.ticket_id == ticket_id, Approval.status == "pending")).scalars().all()
+            for old_a in stale:
+                if (old_a.payload or {}).get("payload_hash") == ph:
+                    old_a.status = "superseded"
             a = Approval(ticket_id=ticket_id, run_id=run_id, kind=payload.get("tool", "model"), payload=payload)
             s.add(a)
             s.flush()

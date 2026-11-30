@@ -270,7 +270,7 @@ def admin_specs(x_admin_token: str | None = Header(default=None)):
         sp = load(name)
         out.append({"name": sp.name, "version": sp.version, "tools": sp.tools,
                     "ticket_types": sp.ticket_types, "policy": sp.policy,
-                    "release": rel.current(name)})
+                    "persona": sp.persona, "release": rel.current(name)})
     return out
 
 

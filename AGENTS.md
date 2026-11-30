@@ -56,6 +56,7 @@ L2 变更还必须先填 `docs/specs/TEMPLATE.md`（一页纸规格，人写意�
 - 管理台零构建（vanilla JS）是故意决策（ADR-002）；不要"升级"成 React。
 - trace 是 DB spans（OTel 形状）；不要换成外部 collector 存主链路。
 - 审批 payload_hash 绑定：改参数必须重新审批，不得复用旧审批。
+- 评测必须用隔离库：run_evals 默认 var/eval.db；与常驻 dev worker 共库会抢工单造成假失败（ADR-008）。
 - 默认端口 8000 与 leadpilot 相同：dev.py 已做端口占用预检 + /health 身份校验（provider 字段），
   可用 API_PORT/SHOP_PORT 覆盖；控制台打开成别的应用时先查端口占用（2026-11-30 真实事故）。
 

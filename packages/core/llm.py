@@ -102,7 +102,15 @@ class MockProvider:
                     txt = (f"您的订单 {oid} 物流已停滞 {lg.get('days_in_transit')} 天（最后更新：{lg.get('last_event')}）。"
                            "已为您登记催件；如 48 小时仍无更新，可申请提前退款（需人工审批）。")
                 else:
-                    txt = f"您的订单 {oid} 当前物流状态：{lg.get('status')}，最新动态：{lg.get('last_event')}，预计 {lg.get('eta_days')} 天内送达。"
+                    oid = lg.get("order_id") or oid
+                    zh = {"delivered": "已签收", "in_transit": "运输中", "pending": "待发货"}.get(
+                        lg.get("status"), lg.get("status"))
+                    if lg.get("status") == "delivered":
+                        txt = (f"您的订单 {oid} 已签收（{lg.get('last_event')}）。"
+                               "如未收到货或包裹有异常，请告诉我，我会为您登记核实。")
+                    else:
+                        txt = (f"您的订单 {oid} 当前物流状态：{zh}，最新动态：{lg.get('last_event')}，"
+                               f"预计 {lg.get('eta_days')} 天内送达。")
                 d = Decision(action="reply", text=txt)
         elif t == "refund_progress":
             if "order.query" not in obs:
@@ -155,6 +163,29 @@ class MockProvider:
                     d = Decision(action="reply", text=f"根据《{hits[0]['title']}》：{hits[0]['snippet']}")
                 else:
                     d = Decision(action="escalate", reason="no_kb_match")
+        # Meta-intents: ticket type is fixed at triage, but follow-up messages can
+        # change subject. The offline double must react to them instead of replaying
+        # stale observations (demo credibility).
+        last_user = next((m["content"] for m in reversed(ctx.get("messages", []))
+                          if m["role"] == "user"), "")
+        m_oid = re.search(r"\b(o\d{4})\b", last_user)
+        if re.search(r"负反馈|重新处理|不满意|没解决|投诉", last_user):
+            d = Decision(action="escalate", reason="user_dissatisfied")
+        elif re.search(r"换.{0,6}订单|另一个订单|其他订单|不是这个订单", last_user):
+            orders = (obs.get("order.query") or {}).get("orders") or []
+            if orders:
+                zh = {"delivered": "已签收", "in_transit": "运输中", "shipped": "已发货", "pending": "待发货"}
+                lst = "、".join(f"{o.get('id')}（{zh.get(o.get('status'), o.get('status'))}）"
+                                for o in orders[:5])
+                d = Decision(action="reply", text=f"您名下还有这些订单：{lst}。请告诉我您要查询哪一个订单号？")
+            else:
+                d = Decision(action="tool_call", tool="order.query", args={"customer_id": cid})
+        elif re.search(r"谢谢|感谢|辛苦", last_user):
+            d = Decision(action="reply", text="不客气，后续有任何问题随时找我。")
+        elif (t == "logistics" and m_oid and obs.get("logistics.track")
+              and m_oid.group(1) != (obs["logistics.track"].get("order_id") or oid)):
+            d = Decision(action="tool_call", tool="logistics.track",
+                         args={"order_id": m_oid.group(1)})
         if d is None:
             d = Decision(action="escalate", reason=f"unsupported_type:{t}")
         if d.action == "tool_call" and d.tool not in allowed:

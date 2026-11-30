@@ -11,4 +11,5 @@
 | ADR-004 | Trace = DB spans（OTel 形状），Langfuse/collector 为导出适配器 | 已采纳 |
 | ADR-005 | 同步核心 + 线程池 worker，不上 async | 已采纳 |
 | ADR-006 | mock provider 是离线测试替身，不是"假 Agent" | 已采纳 |
+| ADR-008 | 演示替身元意图契约 + 审批去重 + 评测隔离库 | 已采纳 |
 | ADR-007 | 资金硬规则放在写工具边界（policy engine），不放在 prompt | 已采纳 |
