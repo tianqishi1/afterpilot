@@ -12,6 +12,12 @@ from .models import Job, now, uid
 def enqueue(kind: str, ticket_id: str = "", payload: dict | None = None) -> str:
     jid = uid()
     with session_scope() as s:
+        if ticket_id:
+            live = s.execute(select(Job).where(
+                Job.ticket_id == ticket_id, Job.kind == kind,
+                Job.status.in_(["pending", "leased"]))).scalars().first()
+            if live is not None:
+                return live.id  # one live job per ticket: no double processing
         s.add(Job(id=jid, kind=kind, ticket_id=ticket_id, payload=payload or {}))
     return jid
 

@@ -10,7 +10,7 @@ from .statemachine import transition
 
 def create_ticket(customer_id: str, message: str, spec: str = config.DEFAULT_SPEC,
                   release_mode: str | None = None, prompt_version: str | None = None,
-                  channel: str = "web") -> str:
+                  channel: str = "web", enqueue_job: bool = True) -> str:
     tid = uid()
     if release_mode is None or prompt_version is None:
         v, m = rel.assign(tid, spec)
@@ -20,7 +20,8 @@ def create_ticket(customer_id: str, message: str, spec: str = config.DEFAULT_SPE
         s.add(Ticket(id=tid, customer_id=customer_id, spec=spec, channel=channel,
                      release_mode=release_mode, prompt_version=prompt_version))
         s.add(Message(ticket_id=tid, role="user", content=message))
-    enqueue("agent_run", tid)
+    if enqueue_job:
+        enqueue("agent_run", tid)
     return tid
 
 

@@ -15,6 +15,14 @@
 
 ![AfterPilot 发布演练](assets/demo.gif)
 
+控制台实拍（mock 离线模式，2026-11-30 走查取证）：
+
+| 聊天：已签收话术 + 换订单反问 | 审批：业务摘要卡（payload 折叠审计） | 转人工闭环：快照→候选评测用例 |
+|---|---|---|
+| ![聊天](assets/demo-chat.png) | ![审批](assets/demo-approval.png) | ![闭环](assets/demo-closedloop.png) |
+
+演示脚本与分受众支线见 [docs/演示方案.md](docs/演示方案.md)；演示前跑 `python scripts/demo_reset.py` 重置下游替身。
+
 *发布演练真实输出：shadow 干跑（不真退款）→ 评测门禁 100% → canary → 转人工率护栏触发自动回滚。*
 
 ## 快速开始（本地，零外部依赖）
